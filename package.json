@@ -1,0 +1,33 @@
+{
+  "name": "indabax-quiz",
+  "version": "1.0.0",
+  "description": "INDABAX QUIZ - application de quiz interactif en direct pour la conference IndabaX",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node src/database/seed.js",
+    "test": "node --test tests/",
+    "export": "node src/services/exporter.js"
+  },
+  "keywords": [
+    "quiz",
+    "socket.io",
+    "sqlite",
+    "indabax"
+  ],
+  "author": "IndabaX",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "express": "^5.3.0",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "devDependencies": {
+    "socket.io-client": "^4.8.4"
+  }
+}

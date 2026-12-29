@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INDABAX QUIZ — Modérateur</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">IX</div>
+    <div><h1>Modérateur</h1><small>INDABAX QUIZ — pilotage du concours</small></div>
+  </div>
+
+  <!-- Creation du compte moderateur (uniquement s'il n'en existe aucun) -->
+  <div id="stepSetup" class="card narrow hidden" style="max-width:420px">
+    <h2>Créer le compte modérateur</h2>
+    <p class="sub">Premier accès : créez votre compte modérateur (2 comptes maximum par session). Ensuite, l'inscription se ferme et la connexion est requise.</p>
+    <form id="setupForm">
+      <label>Identifiant</label>
+      <input type="text" id="setupUsername" autocomplete="username" required>
+      <label>Mot de passe (8 caractères min.)</label>
+      <input type="password" id="setupPassword" autocomplete="new-password" required>
+      <div style="margin-top:16px"><button class="btn block" type="submit">Créer le compte</button></div>
+    </form>
+    <div id="setupError" class="alert error hidden"></div>
+    <div id="setupOk" class="alert ok hidden"></div>
+    <p class="sub" style="margin-top:14px"><a href="#" id="showLogin" style="color:var(--accent2)">Déjà un compte ? Se connecter</a></p>
+  </div>
+
+  <!-- Login -->
+  <div id="stepLogin" class="card narrow" style="max-width:420px">
+    <h2>Connexion modérateur</h2>
+    <form id="loginForm">
+      <label>Identifiant</label>
+      <input type="text" id="username" autocomplete="username" required>
+      <label>Mot de passe</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+      <div style="margin-top:16px"><button class="btn block" type="submit">Se connecter</button></div>
+    </form>
+    <div id="loginError" class="alert error hidden"></div>
+  </div>
+
+  <!-- Console -->
+  <div id="stepConsole" class="hidden">
+    <div class="topbar">
+      <div class="row">
+        <span class="badge" id="sessionBadge">—</span>
+        <span class="badge" id="statusBadge">—</span>
+      </div>
+      <div class="row">
+        <span class="muted small" id="userLabel"></span>
+        <button class="btn secondary sm" id="logoutBtn">Quitter</button>
+      </div>
+    </div>
+
+    <div class="stat-grid" style="margin-bottom:18px">
+      <div class="stat"><div class="n" id="stParticipants">0</div><div class="l">Participants connectés</div></div>
+      <div class="stat"><div class="n" id="stAnswers">0</div><div class="l">Réponses reçues</div></div>
+      <div class="stat"><div class="n" id="stTime">—</div><div class="l">Temps restant</div></div>
+      <div class="stat"><div class="n" id="stViolations">0</div><div class="l">Incidents signalés</div></div>
+    </div>
+
+    <div class="card">
+      <h2>Participants connectés <span class="muted small" id="rosterCount"></span></h2>
+      <div id="roster" class="roster muted">En attente de connexions…</div>
+    </div>
+
+    <div class="card">
+      <h2>Préparer le quiz officiel</h2>
+      <p class="sub">Une seule session officielle : les participants la rejoignent sans code.</p>
+      <div class="row">
+        <label style="margin:0">Questions :</label>
+        <input type="number" id="prepCount" value="20" min="1" max="500" style="width:90px">
+        <button class="btn" id="prepBtn">Créer / sélectionner le quiz</button>
+      </div>
+      <div id="prepAlert" class="alert hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>Déroulement</h2>
+      <p class="sub">Étapes : préparer le quiz → ouvrir les inscriptions → lancer. Le passage d'une question à l'autre est automatique (10 s). Vous ne voyez ni les bonnes réponses ni les scores individuels.</p>
+      <div class="row">
+        <button class="btn" id="openBtn">Ouvrir les inscriptions</button>
+        <button class="btn good" id="startBtn">Lancer le concours</button>
+        <button class="btn danger" id="abortBtn">Interrompre la session</button>
+      </div>
+      <div id="consoleAlert" class="alert hidden"></div>
+    </div>
+
+    <!-- Resultats finaux : top 10 style tableau PMU, visible par toute la salle -->
+    <div class="card hidden" id="resultCard">
+      <h2>Résultats du concours</h2>
+      <table class="table" id="finalTable"></table>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="announceBtn">📢 Annoncer le gagnant</button>
+        <button class="btn secondary" id="exportBtn">⬇ Exporter CSV</button>
+      </div>
+      <div id="resultAlert" class="alert hidden"></div>
+    </div>
+
+    <div class="card">
+      <h2>Question en cours</h2>
+      <div id="qInfo" class="muted">En attente…</div>
+      <div class="timer-bar" style="margin-top:10px"><div id="timerFill" style="width:0%"></div></div>
+    </div>
+  </div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/moderator.js"></script>
+</body>
+</html>

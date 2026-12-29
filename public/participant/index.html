@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>INDABAX QUIZ — Jeu</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="wrap narrow">
+  <div class="brand">
+    <div class="logo">IX</div>
+    <div><h1>INDABAX QUIZ</h1><small id="sessionLabel">Session officielle</small></div>
+  </div>
+
+  <!-- Etape 1 : pseudo -->
+  <div id="stepJoin" class="card">
+    <h2>Inscription</h2>
+    <p class="sub" id="sessionTitle">Chargement de la session…</p>
+    <div id="rulesBox" class="alert info hidden"></div>
+    <form id="pseudoForm">
+      <label>Choisissez un pseudo (unique dans la session)</label>
+      <input type="text" id="pseudo" maxlength="20" placeholder="Ex : Awa_Dev" autocomplete="off" required>
+      <div style="margin-top:16px"><button class="btn block" type="submit">Rejoindre</button></div>
+    </form>
+    <div id="joinError" class="alert error hidden"></div>
+  </div>
+
+  <!-- Etape 2 : attente -->
+  <div id="stepLobby" class="card hidden">
+    <h2>En attente du démarrage</h2>
+    <p class="sub">Bonjour <b id="myPseudo"></b>. Le modérateur va lancer le quiz. Gardez cette page ouverte.</p>
+    <div class="row spread">
+      <span class="muted small">Connecté en tant que <span class="mono" id="myTokenHint"></span></span>
+      <span class="badge" id="connBadge">connexion…</span>
+    </div>
+    <div id="lobbyInfo" class="alert info" style="margin-top:14px">En attente de l'ouverture des inscriptions…</div>
+  </div>
+
+  <!-- Etape 3 : question -->
+  <div id="stepQuiz" class="card hidden">
+    <div class="row spread">
+      <span class="badge" id="qCounter">Question 1/10</span>
+      <span class="badge" id="qScore">Score : 0</span>
+    </div>
+    <div class="timer-num" id="timerNum">10</div>
+    <div class="timer-bar"><div id="timerFill" style="width:100%"></div></div>
+    <p id="qText" style="font-size:19px;line-height:1.45;margin-top:8px"></p>
+    <div class="options" id="options"></div>
+    <div id="qFeedback" class="alert hidden" style="margin-top:14px"></div>
+  </div>
+
+  <!-- Etape 4 : resultat personnel -->
+  <div id="stepResult" class="card hidden">
+    <h2>Résultat</h2>
+    <div id="resultBody"></div>
+  </div>
+</div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/api.js"></script>
+<script src="/js/participant.js"></script>
+</body>
+</html>

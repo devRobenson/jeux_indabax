@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INDABAX QUIZ — Admin technique</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div class="logo">IX</div>
+    <div><h1>Administration technique</h1><small>INDABAX QUIZ — préparation du concours</small></div>
+  </div>
+
+  <!-- Login -->
+  <div id="stepLogin" class="card" style="max-width:420px">
+    <h2>Connexion</h2>
+    <form id="loginForm">
+      <label>Identifiant</label><input type="text" id="username" required autocomplete="username">
+      <label>Mot de passe</label><input type="password" id="password" required autocomplete="current-password">
+      <div style="margin-top:16px"><button class="btn block" type="submit">Se connecter</button></div>
+    </form>
+    <div id="loginError" class="alert error hidden"></div>
+  </div>
+
+  <!-- Console -->
+  <div id="stepApp" class="hidden">
+    <div class="topbar">
+      <div class="tabs" id="tabs">
+        <button data-tab="questions" class="active">Banque de questions</button>
+        <button data-tab="import">Import CSV</button>
+        <button data-tab="sessions">Sessions</button>
+        <button data-tab="stats">Statistiques</button>
+        <button data-tab="settings">Réglages</button>
+      </div>
+      <div class="row">
+        <span class="muted small" id="userLabel"></span>
+        <button class="btn secondary sm" id="logoutBtn">Quitter</button>
+      </div>
+    </div>
+
+    <!-- BANQUE -->
+    <section id="tab-questions">
+      <div class="card">
+        <div class="row spread">
+          <h2 style="margin:0">Banque de questions</h2>
+          <div class="row">
+            <button class="btn sm" id="btnNew">+ Nouvelle question</button>
+            <a class="btn secondary sm" href="/api/admin/export/questions.csv" id="exportQuestions">Exporter CSV</a>
+          </div>
+        </div>
+        <div class="grid3" style="margin-top:14px">
+          <div><label>Recherche</label><input type="text" id="fQ" placeholder="Mot-clé…"></div>
+          <div><label>Catégorie</label><select id="fCat"><option value="">Toutes</option></select></div>
+          <div><label>Statut</label>
+            <select id="fStatus">
+              <option value="">Tous</option><option value="brouillon">Brouillon</option>
+              <option value="valide">Validé</option><option value="archive">Archivé</option>
+            </select>
+          </div>
+          <div><label>Difficulté</label>
+            <select id="fDiff"><option value="">Toutes</option>
+              <option value="facile">Facile</option><option value="intermediaire">Intermédiaire</option>
+              <option value="avance">Avancé</option>
+            </select>
+          </div>
+        </div>
+        <div id="qAlert" class="alert hidden"></div>
+        <div style="overflow-x:auto;margin-top:14px">
+          <table class="table" id="qTable">
+            <thead><tr><th>ID</th><th>Énoncé</th><th>Catégorie</th><th>Niveau</th><th>Réponse</th><th>Statut</th><th>Utilisations</th><th></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="muted small" id="qCount"></p>
+      </div>
+
+      <!-- Formulaire question -->
+      <div class="card hidden" id="qFormCard">
+        <h2 id="qFormTitle">Nouvelle question</h2>
+        <form id="qForm" class="qform">
+          <input type="hidden" id="qId">
+          <label>Énoncé</label>
+          <textarea id="qText" required maxlength="2000"></textarea>
+          <div class="grid2">
+            <div><label>Catégorie</label><input type="text" id="qCat" list="catList" required placeholder="Ex : Fondamentaux IA"><datalist id="catList"></datalist></div>
+            <div><label>Difficulté</label>
+              <select id="qDiff"><option value="facile">Facile</option><option value="intermediaire" selected>Intermédiaire</option><option value="avance">Avancé</option></select>
+            </div>
+          </div>
+          <label>Propositions (A à F)</label>
+          <div id="qOptions"></div>
+          <label>Bonne réponse</label>
+          <select id="qCorrect"><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option></select>
+          <div class="grid2">
+            <div><label>Statut</label>
+              <select id="qStatus"><option value="brouillon">Brouillon</option><option value="valide">Validé</option><option value="archive">Archivé</option></select>
+            </div>
+            <div><label>Source (URL, optionnel)</label><input type="text" id="qSource" placeholder="https://…"></div>
+          </div>
+          <label>Explication pédagogique</label>
+          <textarea id="qExpl" maxlength="2000"></textarea>
+          <div class="row" style="margin-top:16px">
+            <button type="submit" class="btn" id="qSave">Enregistrer</button>
+            <button type="button" class="btn secondary" id="qCancel">Annuler</button>
+          </div>
+          <div id="qFormAlert" class="alert hidden"></div>
+        </form>
+      </div>
+    </section>
+
+    <!-- IMPORT CSV -->
+    <section id="tab-import" class="hidden">
+      <div class="card">
+        <h2>Import CSV</h2>
+        <p class="sub">Format : <span class="mono">question,choix_a,…,choix_f,bonne_reponse,explication,categorie,difficulte,source_url,duree_s</span> — 6 propositions obligatoires, bonne réponse A–F, durée 10 s. Fichier exemple : <span class="mono">samples/questions_indabax.csv</span>.</p>
+        <input type="file" id="csvFile" accept=".csv,text/csv">
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="csvPreview">Prévisualiser</button>
+        </div>
+        <div id="csvAlert" class="alert hidden"></div>
+        <div id="csvPreviewBox" class="hidden" style="margin-top:14px">
+          <h3 id="csvSummary" style="margin-bottom:8px"></h3>
+          <div style="max-height:400px;overflow:auto">
+            <table class="table" id="csvTable"><thead></thead><tbody></tbody></table>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn good" id="csvCommit">Confirmer l'import</button>
+            <button class="btn secondary" id="csvCancel">Annuler</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SESSIONS -->
+    <section id="tab-sessions" class="hidden">
+      <div class="card">
+        <h2>Créer une session</h2>
+        <div class="grid2">
+          <div><label>Titre</label><input type="text" id="sTitle" placeholder="Quiz IndabaX — session 1"></div>
+          <div><label>Nombre de questions (ou IDs)</label><input type="number" id="sCount" value="10" min="1" max="500"></div>
+        </div>
+        <div class="grid3">
+          <div><label>Catégorie</label><select id="sCat"><option value="">Toutes</option></select></div>
+          <div><label>Difficulté</label>
+            <select id="sDiff"><option value="">Mélangée</option><option value="facile">Facile</option><option value="intermediaire">Intermédiaire</option><option value="avance">Avancé</option></select>
+          </div>
+          <div><label>IDs manuels (optionnel)</label><input type="text" id="sIds" placeholder="12,34,56"></div>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <label style="margin:0"><input type="checkbox" id="sShuffleQ" checked> Mélanger les questions</label>
+          <label style="margin:0"><input type="checkbox" id="sShuffleO" checked> Mélanger les propositions</label>
+        </div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn" id="sCreate">Créer la session</button>
+        </div>
+        <div id="sAlert" class="alert hidden"></div>
+      </div>
+      <div class="card">
+        <h2>Sessions</h2>
+        <div style="overflow-x:auto"><table class="table" id="sTable">
+          <thead><tr><th>Code</th><th>Titre</th><th>Statut</th><th>Questions</th><th>Participants</th><th>Créée le</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+    <section id="tab-stats" class="hidden">
+      <div class="card">
+        <h2>Statistiques techniques</h2>
+        <div class="stat-grid" id="statsGrid"></div>
+        <div id="dupBox" style="margin-top:14px"></div>
+        <div class="row" style="margin-top:14px">
+          <button class="btn secondary" id="btnBackup">Sauvegarder la base</button>
+        </div>
+        <div id="statsAlert" class="alert hidden"></div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="tab-settings" class="hidden">
+      <div class="card" style="max-width:460px">
+        <h2>Mon compte</h2>
+        <p class="sub" id="settingsUser"></p>
+        <form id="pwForm">
+          <label>Mot de passe actuel</label><input type="password" id="pwOld" required>
+          <label>Nouveau mot de passe (8+ caractères)</label><input type="password" id="pwNew" required minlength="8">
+          <div style="margin-top:14px"><button class="btn" type="submit">Changer le mot de passe</button></div>
+        </form>
+        <div id="pwAlert" class="alert hidden"></div>
+      </div>
+      <div class="card" style="max-width:640px">
+        <h2>Réseau local</h2>
+        <p class="sub">Pour un accès sans DNS, les participants utilisent l'adresse IP du serveur (voir console au démarrage) ou le nom <span class="mono">qcm.lan</span> si votre box/routeur le résout (voir README).</p>
+        <p class="small mono" id="netInfo"></p>
+      </div>
+    </section>
+  </div>
+</div>
+<script src="/js/api.js"></script>
+<script src="/js/admin.js"></script>
+</body>
+</html>

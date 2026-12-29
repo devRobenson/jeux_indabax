@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INDABAX QUIZ</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="home-body">
+
+<!-- ============ ECRAN 1 : WELCOME ============ -->
+<section id="screenWelcome" class="home-screen">
+  <div class="tech-bg" aria-hidden="true">
+    <div class="grid-floor"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+    <div class="particles"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <div class="welcome-stage">
+    <div class="w-logo">IX</div>
+    <h1 class="w-title" id="wTitle">WELCOME TO INDABAX!</h1>
+    <p class="w-sub" id="wSub">Are you ready to challenge your mind?</p>
+    <p class="w-sig" id="wSig">THINK. ANSWER. INNOVATE.</p>
+    <p class="w-final" id="wFinal">LET THE CHALLENGE BEGIN!</p>
+    <button class="btn w-next" id="btnNext">NEXT &rarr;</button>
+    <a class="w-modo" href="/moderator">Espace mod&eacute;rateur</a>
+  </div>
+</section>
+
+<!-- ============ ECRAN 2 : PARTICIPATION ============ -->
+<section id="screenJoin" class="home-screen hidden">
+  <div class="tech-bg" aria-hidden="true">
+    <div class="grid-floor"></div>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+  </div>
+  <div class="join-stage">
+    <div class="w-logo">IX</div>
+    <h1 class="j-title">JOIN THE QUIZ CHALLENGE</h1>
+    <p class="j-sub">Enter your nickname and get ready to compete!</p>
+    <form id="joinForm" class="j-form">
+      <label for="pseudo">Your nickname</label>
+      <input type="text" id="pseudo" maxlength="20" placeholder="e.g. Awa_Dev" autocomplete="off" required>
+      <div id="joinError" class="alert error hidden"></div>
+      <button class="btn block j-btn" type="submit">JOIN NOW</button>
+    </form>
+    <button class="btn secondary j-back" id="btnBack">&larr; Back</button>
+    <a class="w-modo" href="/moderator">Espace mod&eacute;rateur</a>
+    <button class="dev-btn" id="btnDev">Développeurs</button>
+    <div id="devCard" class="dev-card hidden">
+      <h3>Développé par</h3>
+      <p class="dev-name">Hondoum Robenson</p>
+      <p class="dev-name">Baoledji Dingam Jethro</p>
+      <p class="muted small">INDABAX QUIZ — Conférence IndabaX</p>
+    </div>
+  </div>
+</section>
+
+<script src="/js/api.js"></script>
+<script>
+(function () {
+  // ---- Animation d'accueil : decoupage du titre en lettres ----
+  const title = document.getElementById('wTitle');
+  title.innerHTML = 'WELCOME TO INDABAX!'.split('').map((c, i) =>
+    c === ' ' ? '<span class="sp">&nbsp;</span>'
+             : `<span class="wl" style="animation-delay:${0.15 + i * 0.07}s">${c}</span>`).join('');
+
+  // Apparition differee des elements suivants
+  const seq = [
+    ['wSub', 1.5], ['wSig', 2.3], ['wFinal', 3.0], ['btnNext', 3.6],
+  ];
+  seq.forEach(([id, delay]) => {
+    const elx = document.getElementById(id);
+    elx.style.animationDelay = delay + 's';
+    elx.classList.add('reveal');
+  });
+
+  // ---- Transition ecran 1 -> ecran 2 ----
+  const s1 = document.getElementById('screenWelcome');
+  const s2 = document.getElementById('screenJoin');
+  document.getElementById('btnNext').addEventListener('click', () => {
+    s1.classList.add('slide-out');
+    setTimeout(() => {
+      s1.classList.add('hidden');
+      s2.classList.remove('hidden');
+      s2.classList.add('slide-in');
+      document.getElementById('pseudo').focus();
+    }, 450);
+  });
+  document.getElementById('btnBack').addEventListener('click', () => {
+    s2.classList.add('slide-out');
+    setTimeout(() => {
+      s2.classList.add('hidden');
+      s1.classList.remove('hidden', 'slide-out');
+      s1.classList.add('slide-in');
+    }, 450);
+  });
+
+  // ---- Cartes developpeurs ----
+  document.getElementById('btnDev').addEventListener('click', () => {
+    document.getElementById('devCard').classList.toggle('hidden');
+  });
+
+  // ---- Inscription participant (session officielle, sans code) ----
+  document.getElementById('joinForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type=submit]');
+    btn.disabled = true; btn.textContent = 'Joining…';
+    try {
+      const data = await Api.post('/api/join', { pseudo: document.getElementById('pseudo').value.trim() });
+      localStorage.setItem('participant_token', data.token);
+      localStorage.setItem('participant_pseudo', data.participant.pseudo);
+      localStorage.setItem('participant_session', data.session.id);
+      location.href = '/join';
+    } catch (err) {
+      btn.disabled = false; btn.textContent = 'JOIN NOW';
+      const a = document.getElementById('joinError');
+      a.textContent = err.message; a.classList.remove('hidden');
+    }
+  });
+})();
+</script>
+</body>
+</html>
